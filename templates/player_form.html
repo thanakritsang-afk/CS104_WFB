@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if action=='edit' else 'Add' }} Player{% endblock %}
+{% block page_title %}{{ '✏️ EDIT' if action=='edit' else '➕ ADD' }} PLAYER{% endblock %}
+{% block breadcrumb %}HOME / PLAYERS / {{ 'EDIT' if action=='edit' else 'ADD' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header"><span class="card-title">PLAYER INFORMATION</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>TEAM *</label>
+          <select name="team_id" required>
+            {% for t in teams %}
+            <option value="{{ t.team_id }}" {% if player and player.team_id==t.team_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>NICKNAME (UNIQUE) *</label>
+          <input name="nickname" value="{{ player.nickname if player else '' }}" required placeholder="ThunderKing">
+        </div>
+        <div class="form-group">
+          <label>REAL NAME *</label>
+          <input name="real_name" value="{{ player.real_name if player else '' }}" required placeholder="นามจริง">
+        </div>
+        <div class="form-group">
+          <label>ROLE *</label>
+          <select name="role">
+            {% for r in ['Captain / IGL','Entry Fragger','AWPer','Support','Rifler','Lurker','Mid Laner','Top Laner','Jungler','Bot Laner'] %}
+            <option value="{{ r }}" {% if player and player.role==r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>AGE *</label>
+          <input name="age" type="number" value="{{ player.age if player else 20 }}" required min="16" max="50">
+        </div>
+        <div class="form-group">
+          <label>NATIONALITY *</label>
+          <input name="nationality" value="{{ player.nationality if player else '' }}" required placeholder="Thai">
+        </div>
+        <div class="form-group">
+          <label>SALARY (฿/month) *</label>
+          <input name="salary" type="number" step="0.01" value="{{ player.salary if player else 50000 }}" required>
+        </div>
+        <div class="form-group">
+          <label>JOIN DATE *</label>
+          <input name="join_date" type="date" value="{{ player.join_date if player else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label>RATING (0.0 – 2.0) *</label>
+          <input name="rating" type="number" step="0.01" min="0" max="2" value="{{ player.rating if player else 1.0 }}" required>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-green">{{ '💾 Save Changes' if action=='edit' else '➕ Add Player' }}</button>
+        <a href="/players" class="btn btn-cyan">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

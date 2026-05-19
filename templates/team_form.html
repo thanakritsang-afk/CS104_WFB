@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if action=='edit' else 'Add' }} Team{% endblock %}
+{% block page_title %}{{ '✏️ EDIT' if action=='edit' else '➕ ADD' }} TEAM{% endblock %}
+{% block breadcrumb %}HOME / TEAMS / {{ 'EDIT' if action=='edit' else 'ADD' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header"><span class="card-title">TEAM INFORMATION</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>TEAM NAME *</label>
+          <input name="name" value="{{ team.name if team else '' }}" required placeholder="Thunder Wolves">
+        </div>
+        <div class="form-group">
+          <label>TAG *</label>
+          <input name="tag" value="{{ team.tag if team else '' }}" required maxlength="5" placeholder="TWF">
+        </div>
+        <div class="form-group">
+          <label>COUNTRY *</label>
+          <input name="country" value="{{ team.country if team else '' }}" required placeholder="Thailand">
+        </div>
+        <div class="form-group">
+          <label>FOUNDED YEAR *</label>
+          <input name="founded_year" type="number" value="{{ team.founded_year if team else 2024 }}" required min="2000" max="2030">
+        </div>
+        <div class="form-group">
+          <label>SPONSOR</label>
+          <input name="sponsor" value="{{ team.sponsor if team else '' }}" placeholder="ASUS ROG">
+        </div>
+        <div class="form-group">
+          <label>BUDGET (฿) *</label>
+          <input name="budget" type="number" step="0.01" value="{{ team.budget if team else 0 }}" required>
+        </div>
+        <div class="form-group">
+          <label>WIN RATE (%) *</label>
+          <input name="win_rate" type="number" step="0.1" min="0" max="100" value="{{ team.win_rate if team else 50.0 }}" required>
+        </div>
+        <div class="form-group">
+          <label>CONTACT EMAIL *</label>
+          <input name="contact_email" type="email" value="{{ team.contact_email if team else '' }}" required placeholder="contact@team.gg">
+        </div>
+        <div class="form-group">
+          <label>STATUS *</label>
+          <select name="status">
+            <option value="Active"   {% if team and team.status=='Active'   %}selected{% endif %}>Active</option>
+            <option value="Inactive" {% if team and team.status=='Inactive' %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>DESCRIPTION</label>
+          <textarea name="description" placeholder="คำอธิบายทีม...">{{ team.description if team else '' }}</textarea>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-green">{{ '💾 Save Changes' if action=='edit' else '➕ Add Team' }}</button>
+        <a href="/teams" class="btn btn-cyan">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

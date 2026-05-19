@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if action=='edit' else 'Assign' }} Gear{% endblock %}
+{% block page_title %}{{ '✏️ EDIT' if action=='edit' else '📦 ASSIGN' }} GEAR{% endblock %}
+{% block breadcrumb %}HOME / PLAYER GEAR / {{ 'EDIT' if action=='edit' else 'ASSIGN' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:700px">
+  <div class="card-header"><span class="card-title">GEAR ASSIGNMENT</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>PLAYER *</label>
+          <select name="player_id" required>
+            {% for p in players %}
+            <option value="{{ p.player_id }}" {% if item and item.player_id==p.player_id %}selected{% endif %}>{{ p.nickname }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>GEAR *</label>
+          <select name="gear_id" required>
+            {% for g in gear_list %}
+            <option value="{{ g.gear_id }}" {% if item and item.gear_id==g.gear_id %}selected{% endif %}>{{ g.brand }} {{ g.model }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ASSIGNED DATE *</label>
+          <input name="assigned_date" type="date" value="{{ item.assigned_date if item else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label>CONDITION *</label>
+          <select name="condition">
+            {% for c in ['Excellent','Good','Fair','Poor'] %}
+            <option value="{{ c }}" {% if item and item.condition==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>NOTES</label>
+          <textarea name="notes" placeholder="หมายเหตุเพิ่มเติม...">{{ item.notes if item else '' }}</textarea>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-green">{{ '💾 Save Changes' if action=='edit' else '📦 Assign Gear' }}</button>
+        <a href="/player-gear" class="btn btn-cyan">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if action=='edit' else 'Add' }} Result{% endblock %}
+{% block page_title %}{{ '✏️ EDIT' if action=='edit' else '➕ ADD' }} MATCH RESULT{% endblock %}
+{% block breadcrumb %}HOME / RESULTS / {{ 'EDIT' if action=='edit' else 'ADD' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header"><span class="card-title">MATCH RESULT INFORMATION</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>TOURNAMENT *</label>
+          <select name="tournament_id" required>
+            {% for t in tournaments %}
+            <option value="{{ t.tournament_id }}" {% if r and r.tournament_id==t.tournament_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>TEAM *</label>
+          <select name="team_id" required>
+            {% for t in teams %}
+            <option value="{{ t.team_id }}" {% if r and r.team_id==t.team_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>OPPONENT NAME *</label>
+          <input name="opponent" value="{{ r.opponent if r else '' }}" required placeholder="ชื่อทีมฝ่ายตรงข้าม">
+        </div>
+        <div class="form-group">
+          <label>OUR SCORE *</label>
+          <input name="score_our" type="number" value="{{ r.score_our if r else 0 }}" required min="0">
+        </div>
+        <div class="form-group">
+          <label>OPPONENT SCORE *</label>
+          <input name="score_opponent" type="number" value="{{ r.score_opponent if r else 0 }}" required min="0">
+        </div>
+        <div class="form-group">
+          <label>MATCH DATE *</label>
+          <input name="match_date" type="date" value="{{ r.match_date if r else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label>STAGE *</label>
+          <select name="stage">
+            {% for s in ['Group Stage','Round Robin','Swiss R1','Swiss R2','Round of 16','Quarter Final','Semi Final','Grand Final','Third Place'] %}
+            <option value="{{ s }}" {% if r and r.stage==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>MVP PLAYER (optional)</label>
+          <select name="mvp_player_id">
+            <option value="">-- None --</option>
+            {% for p in players %}
+            <option value="{{ p.player_id }}" {% if r and r.mvp_player_id==p.player_id %}selected{% endif %}>{{ p.nickname }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>NOTES</label>
+          <textarea name="notes" placeholder="หมายเหตุหรือไฮไลต์ของแมทช์...">{{ r.notes if r else '' }}</textarea>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-green">{{ '💾 Save Changes' if action=='edit' else '➕ Add Result' }}</button>
+        <a href="/results" class="btn btn-cyan">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

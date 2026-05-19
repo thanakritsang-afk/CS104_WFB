@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Coaches{% endblock %}
+{% block page_title %}🧠 COACHES{% endblock %}
+{% block breadcrumb %}HOME / COACHES{% endblock %}
+{% block topbar_action %}<a href="/coaches/add" class="btn btn-green">+ ADD COACH</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><span class="card-title">ALL COACHES ({{ coaches|length }})</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>NAME</th><th>TEAM</th><th>SPECIALTY</th><th>NATIONALITY</th><th>EXP (YRS)</th><th>SALARY (฿)</th><th>JOIN DATE</th><th>CERTIFICATION</th><th>ACTIONS</th></tr></thead>
+      <tbody>
+        {% for c in coaches %}
+        <tr>
+          <td style="font-family:'Share Tech Mono';color:var(--text-dim)">#{{ c.coach_id }}</td>
+          <td style="font-weight:700">{{ c.name }}</td>
+          <td><span class="badge badge-purple">{{ c.tag }}</span></td>
+          <td><span class="badge badge-cyan">{{ c.specialty }}</span></td>
+          <td>{{ c.nationality }}</td>
+          <td style="font-family:'Orbitron';font-size:12px;color:var(--neon-green)">{{ c.experience_years }}</td>
+          <td style="font-family:'Orbitron';font-size:11px;color:var(--neon-yellow)">{{ '{:,.0f}'.format(c.salary) }}</td>
+          <td style="font-family:'Share Tech Mono';font-size:11px;color:var(--text-dim)">{{ c.join_date }}</td>
+          <td style="font-size:12px;color:var(--text-dim)">{{ c.certification or '-' }}</td>
+          <td style="white-space:nowrap">
+            <a href="/coaches/edit/{{ c.coach_id }}" class="btn btn-purple btn-sm">✏️ Edit</a>
+            <form class="del-form" action="/coaches/delete/{{ c.coach_id }}" method="POST"
+                  onsubmit="return confirm('ลบโค้ช {{ c.name }} ?')">
+              <button class="btn btn-red btn-sm" type="submit">🗑 Del</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

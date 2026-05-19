@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}⚡ DASHBOARD{% endblock %}
+{% block breadcrumb %}HOME / OVERVIEW{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🛡️</div>
+    <div class="stat-val">{{ stats.teams }}</div>
+    <div class="stat-lbl">TEAMS</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🎮</div>
+    <div class="stat-val">{{ stats.players }}</div>
+    <div class="stat-lbl">PLAYERS</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🧠</div>
+    <div class="stat-val">{{ stats.coaches }}</div>
+    <div class="stat-lbl">COACHES</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🖱️</div>
+    <div class="stat-val">{{ stats.gear }}</div>
+    <div class="stat-lbl">GEAR ITEMS</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-val">{{ stats.tournaments }}</div>
+    <div class="stat-lbl">TOURNAMENTS</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⚔️</div>
+    <div class="stat-val">{{ stats.matches }}</div>
+    <div class="stat-lbl">MATCHES</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+  <!-- TOP PLAYERS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🏅 TOP PLAYERS BY RATING</span>
+      <a href="/players" class="btn btn-cyan btn-sm">VIEW ALL</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>NICKNAME</th><th>TEAM</th><th>ROLE</th><th>RATING</th></tr></thead>
+        <tbody>
+          {% for p in top_players %}
+          <tr>
+            <td><span style="font-family:'Share Tech Mono';color:var(--neon-yellow)">#{{ loop.index }}</span></td>
+            <td style="font-weight:700;color:var(--neon-cyan)">{{ p.nickname }}</td>
+            <td><span class="badge badge-purple">{{ p.tag }}</span></td>
+            <td><span class="badge badge-dim">{{ p.role }}</span></td>
+            <td>
+              <div class="rating-bar">
+                <span style="font-family:'Share Tech Mono';font-size:12px;color:var(--neon-green)">{{ p.rating }}</span>
+                <div class="rating-track"><div class="rating-fill" style="width:{{ [p.rating * 50, 100] | min }}%"></div></div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- UPCOMING TOURNAMENTS -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📅 UPCOMING / ONGOING</span>
+      <a href="/tournaments" class="btn btn-cyan btn-sm">VIEW ALL</a>
+    </div>
+    <div class="card-body" style="padding:12px 20px">
+      {% for t in upcoming %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:4px">{{ t.name }}</div>
+          <div style="font-size:12px;color:var(--text-dim)">{{ t.game }} · {{ t.start_date }}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Orbitron';font-size:13px;color:var(--neon-yellow)">฿{{ '{:,.0f}'.format(t.prize_pool) }}</div>
+          <span class="badge {% if t.status=='Ongoing' %}badge-green{% else %}badge-cyan{% endif %}" style="margin-top:4px">{{ t.status }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- RECENT MATCHES -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">⚔️ RECENT MATCH RESULTS</span>
+    <a href="/results" class="btn btn-cyan btn-sm">VIEW ALL</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>DATE</th><th>TOURNAMENT</th><th>TEAM</th><th>OPPONENT</th><th>SCORE</th><th>STAGE</th><th>W/L</th></tr></thead>
+      <tbody>
+        {% for m in recent_matches %}
+        {% set won = m.score_our > m.score_opponent %}
+        <tr>
+          <td style="font-family:'Share Tech Mono';font-size:11px;color:var(--text-dim)">{{ m.match_date }}</td>
+          <td style="font-size:13px">{{ m.tournament_name }}</td>
+          <td><span class="badge badge-purple">{{ m.tag }}</span></td>
+          <td style="color:var(--text-dim)">vs {{ m.opponent }}</td>
+          <td style="font-family:'Orbitron';font-size:13px">
+            <span class="{% if won %}result-win{% else %}result-lose{% endif %}">{{ m.score_our }}</span>
+            <span style="color:var(--text-dim)">:</span>
+            <span>{{ m.score_opponent }}</span>
+          </td>
+          <td><span class="badge badge-dim">{{ m.stage }}</span></td>
+          <td>
+            {% if won %}<span class="badge badge-green">WIN</span>
+            {% else %}<span class="badge badge-red">LOSE</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

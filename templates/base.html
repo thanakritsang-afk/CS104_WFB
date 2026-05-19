@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ESports Manager{% endblock %} | CS104</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon-cyan:    #00f5ff;
+  --neon-purple:  #bf00ff;
+  --neon-pink:    #ff0080;
+  --neon-green:   #00ff88;
+  --neon-yellow:  #ffee00;
+  --bg-dark:      #050810;
+  --bg-card:      #0a0f1e;
+  --bg-card2:     #0d1428;
+  --border:       rgba(0,245,255,0.2);
+  --text-main:    #e0f4ff;
+  --text-dim:     #607080;
+  --font-body:    'Sarabun', sans-serif;
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono:    'Share Tech Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg-dark);color:var(--text-main);font-family:var(--font-body);font-size:15px;line-height:1.6}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(0,245,255,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 30% at 80% 80%, rgba(191,0,255,.05) 0%, transparent 70%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,245,255,.03) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,245,255,.03) 40px);
+  pointer-events:none;
+}
+#app{position:relative;z-index:1;display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:240px;flex-shrink:0;background:rgba(5,8,16,.95);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;overflow-y:auto;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo .logo-main{
+  font-family:var(--font-display);font-size:15px;font-weight:900;
+  color:var(--neon-cyan);letter-spacing:2px;
+  text-shadow:0 0 20px rgba(0,245,255,.6);
+}
+.sidebar-logo .logo-sub{
+  font-family:var(--font-mono);font-size:10px;
+  color:var(--text-dim);margin-top:4px;letter-spacing:1px;
+}
+.nav-section{padding:16px 0}
+.nav-label{
+  font-family:var(--font-mono);font-size:9px;
+  color:var(--text-dim);letter-spacing:3px;padding:0 20px 8px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 20px;color:var(--text-dim);
+  text-decoration:none;font-weight:600;font-size:15px;
+  transition:all .2s;position:relative;font-family:var(--font-body);
+}
+.nav-item:hover,.nav-item.active{
+  color:var(--neon-cyan);background:rgba(0,245,255,.05);
+}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--neon-cyan);box-shadow:0 0 12px var(--neon-cyan);
+}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{
+  margin-top:auto;padding:16px 20px;
+  border-top:1px solid var(--border);
+  font-family:var(--font-mono);font-size:10px;color:var(--text-dim);
+}
+
+/* ── MAIN ── */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  background:rgba(5,8,16,.9);border-bottom:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  backdrop-filter:blur(10px);position:sticky;top:0;z-index:10;
+}
+.page-title{font-family:var(--font-display);font-size:18px;font-weight:700;
+  color:var(--neon-cyan);text-shadow:0 0 15px rgba(0,245,255,.5)}
+.page-breadcrumb{font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
+.content{padding:28px 32px;flex:1}
+
+/* ── CARDS ── */
+.card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;
+}
+.card-header{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{
+  font-family:var(--font-display);font-size:11px;font-weight:700;
+  color:var(--neon-cyan);letter-spacing:2px;
+}
+.card-body{padding:20px}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:4px;
+  padding:20px;position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--neon-cyan),transparent);
+}
+.stat-icon{font-size:24px;margin-bottom:10px}
+.stat-val{font-family:var(--font-display);font-size:28px;font-weight:900;
+  color:var(--neon-cyan);text-shadow:0 0 20px rgba(0,245,255,.4)}
+.stat-lbl{font-family:var(--font-body);font-size:13px;color:var(--text-dim);margin-top:4px;font-weight:600;letter-spacing:.5px}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:rgba(0,245,255,.05);border-bottom:1px solid var(--border)}
+th{padding:10px 14px;text-align:left;font-family:var(--font-mono);
+  font-size:10px;color:var(--text-dim);letter-spacing:2px;white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(0,245,255,.06);transition:background .15s}
+tbody tr:hover{background:rgba(0,245,255,.04)}
+td{padding:10px 14px;font-size:15px;color:var(--text-main);font-family:var(--font-body)}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-block;padding:2px 10px;border-radius:2px;
+  font-family:var(--font-mono);font-size:10px;font-weight:700;
+  letter-spacing:1px;
+}
+.badge-cyan  {background:rgba(0,245,255,.15);color:var(--neon-cyan);border:1px solid rgba(0,245,255,.3)}
+.badge-purple{background:rgba(191,0,255,.15);color:#d966ff;border:1px solid rgba(191,0,255,.3)}
+.badge-green {background:rgba(0,255,136,.15);color:var(--neon-green);border:1px solid rgba(0,255,136,.3)}
+.badge-yellow{background:rgba(255,238,0,.15);color:var(--neon-yellow);border:1px solid rgba(255,238,0,.3)}
+.badge-red   {background:rgba(255,0,80,.15);color:#ff4d6d;border:1px solid rgba(255,0,80,.3)}
+.badge-dim   {background:rgba(255,255,255,.06);color:var(--text-dim);border:1px solid rgba(255,255,255,.1)}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:3px;border:none;cursor:pointer;
+  font-family:var(--font-body);font-weight:700;font-size:14px;
+  letter-spacing:.5px;transition:all .2s;text-decoration:none;
+}
+.btn-cyan{
+  background:rgba(0,245,255,.1);color:var(--neon-cyan);
+  border:1px solid rgba(0,245,255,.4);
+}
+.btn-cyan:hover{background:rgba(0,245,255,.2);box-shadow:0 0 15px rgba(0,245,255,.3)}
+.btn-purple{
+  background:rgba(191,0,255,.1);color:#d966ff;
+  border:1px solid rgba(191,0,255,.4);
+}
+.btn-purple:hover{background:rgba(191,0,255,.2);box-shadow:0 0 15px rgba(191,0,255,.3)}
+.btn-red{
+  background:rgba(255,0,80,.1);color:#ff4d6d;
+  border:1px solid rgba(255,0,80,.4);
+}
+.btn-red:hover{background:rgba(255,0,80,.2);box-shadow:0 0 15px rgba(255,0,80,.3)}
+.btn-green{
+  background:rgba(0,255,136,.1);color:var(--neon-green);
+  border:1px solid rgba(0,255,136,.4);
+}
+.btn-green:hover{background:rgba(0,255,136,.2);box-shadow:0 0 15px rgba(0,255,136,.3)}
+.btn-sm{padding:4px 10px;font-size:12px}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+label{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:1px}
+input,select,textarea{
+  background:rgba(0,245,255,.04);border:1px solid var(--border);border-radius:3px;
+  color:var(--text-main);padding:8px 12px;font-family:var(--font-body);
+  font-size:15px;outline:none;transition:border .2s;width:100%;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--neon-cyan);box-shadow:0 0 10px rgba(0,245,255,.15)
+}
+select option{background:#0a0f1e;color:var(--text-main)}
+textarea{resize:vertical;min-height:80px}
+
+/* ── FLASH MESSAGES ── */
+.flash-wrap{margin-bottom:20px}
+.flash{
+  padding:10px 16px;border-radius:3px;font-weight:600;font-size:14px;
+  margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.flash-success{background:rgba(0,255,136,.1);color:var(--neon-green);border:1px solid rgba(0,255,136,.3)}
+.flash-error  {background:rgba(255,0,80,.1); color:#ff4d6d;          border:1px solid rgba(255,0,80,.3)}
+
+/* ── RATING BAR ── */
+.rating-bar{display:flex;align-items:center;gap:8px}
+.rating-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.rating-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple))}
+
+/* ── WIN/LOSE ── */
+.result-win {color:var(--neon-green);font-weight:700}
+.result-lose{color:#ff4d6d;font-weight:700}
+
+/* ── DELETE CONFIRM ── */
+.del-form{display:inline}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-main">⚡ ESPORTS MGR</div>
+      <div class="logo-sub">CS104 · DATABASE PROJECT</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">OVERVIEW</div>
+      <a href="/" class="nav-item {% if request.path=='/' %}active{% endif %}">
+        <span class="nav-icon">🏠</span>Dashboard
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">MANAGEMENT</div>
+      <a href="/teams" class="nav-item {% if request.path == '/teams' or request.path.startswith('/teams/') %}active{% endif %}">
+        <span class="nav-icon">🛡️</span>Teams
+      </a>
+      <a href="/coaches" class="nav-item {% if request.path == '/coaches' or request.path.startswith('/coaches/') %}active{% endif %}">
+        <span class="nav-icon">🧠</span>Coaches
+      </a>
+      <a href="/players" class="nav-item {% if request.path == '/players' or request.path.startswith('/players/') %}active{% endif %}">
+        <span class="nav-icon">🎮</span>Players
+      </a>
+      <a href="/gear" class="nav-item {% if request.path == '/gear' or request.path.startswith('/gear/') %}active{% endif %}">
+        <span class="nav-icon">🖱️</span>Gear / Equipment
+      </a>
+      <a href="/player-gear" class="nav-item {% if request.path == '/player-gear' or request.path.startswith('/player-gear/') %}active{% endif %}">
+        <span class="nav-icon">📦</span>Gear Assignment
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">COMPETITIONS</div>
+      <a href="/tournaments" class="nav-item {% if request.path == '/tournaments' or request.path.startswith('/tournaments/') %}active{% endif %}">
+        <span class="nav-icon">🏆</span>Tournaments
+      </a>
+      <a href="/results" class="nav-item {% if request.path == '/results' or request.path.startswith('/results/') %}active{% endif %}">
+        <span class="nav-icon">⚔️</span>Match Results
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      7 TABLES · CRUD READY<br>MOCK DATA ≥ 10 ROWS/TABLE
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">{% block page_title %}DASHBOARD{% endblock %}</div>
+        <div class="page-breadcrumb">{% block breadcrumb %}HOME{% endblock %}</div>
+      </div>
+      <div>{% block topbar_action %}{% endblock %}</div>
+    </div>
+
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-wrap">
+            {% for cat, msg in messages %}
+              <div class="flash flash-{{ cat }}">
+                {% if cat=='success' %}✓{% else %}⚠{% endif %} {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

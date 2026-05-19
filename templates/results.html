@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Match Results{% endblock %}
+{% block page_title %}⚔️ MATCH RESULTS{% endblock %}
+{% block breadcrumb %}HOME / RESULTS{% endblock %}
+{% block topbar_action %}<a href="/results/add" class="btn btn-green">+ ADD RESULT</a>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><span class="card-title">ALL MATCH RESULTS ({{ results|length }})</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>DATE</th><th>TOURNAMENT</th><th>TEAM</th><th>OPPONENT</th><th>SCORE</th><th>STAGE</th><th>W/L</th><th>MVP</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
+      <tbody>
+        {% for r in results %}
+        {% set won = r.score_our > r.score_opponent %}
+        <tr>
+          <td style="font-family:'Share Tech Mono';color:var(--text-dim)">#{{ r.result_id }}</td>
+          <td style="font-family:'Share Tech Mono';font-size:11px;color:var(--text-dim)">{{ r.match_date }}</td>
+          <td style="font-size:12px;max-width:160px">{{ r.tournament_name }}</td>
+          <td><span class="badge badge-purple">{{ r.tag }}</span></td>
+          <td style="color:var(--text-dim)">vs {{ r.opponent }}</td>
+          <td style="font-family:'Orbitron';font-size:14px">
+            <span class="{% if won %}result-win{% else %}result-lose{% endif %}">{{ r.score_our }}</span>
+            <span style="color:var(--text-dim)"> – </span>
+            <span>{{ r.score_opponent }}</span>
+          </td>
+          <td><span class="badge badge-dim" style="font-size:9px">{{ r.stage }}</span></td>
+          <td>
+            {% if won %}<span class="badge badge-green">WIN</span>
+            {% else %}<span class="badge badge-red">LOSE</span>{% endif %}
+          </td>
+          <td>
+            {% if r.mvp_nickname %}
+              <span class="badge badge-yellow">⭐ {{ r.mvp_nickname }}</span>
+            {% else %}<span style="color:var(--text-dim)">-</span>{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--text-dim);max-width:150px">{{ r.notes or '-' }}</td>
+          <td style="white-space:nowrap">
+            <a href="/results/edit/{{ r.result_id }}" class="btn btn-purple btn-sm">✏️ Edit</a>
+            <form class="del-form" action="/results/delete/{{ r.result_id }}" method="POST"
+                  onsubmit="return confirm('ลบผลการแข่งนี้ ?')">
+              <button class="btn btn-red btn-sm" type="submit">🗑 Del</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if action=='edit' else 'Add' }} Coach{% endblock %}
+{% block page_title %}{{ '✏️ EDIT' if action=='edit' else '➕ ADD' }} COACH{% endblock %}
+{% block breadcrumb %}HOME / COACHES / {{ 'EDIT' if action=='edit' else 'ADD' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header"><span class="card-title">COACH INFORMATION</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>TEAM *</label>
+          <select name="team_id" required>
+            {% for t in teams %}
+            <option value="{{ t.team_id }}" {% if coach and coach.team_id==t.team_id %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>NAME *</label>
+          <input name="name" value="{{ coach.name if coach else '' }}" required placeholder="Coach Somchai">
+        </div>
+        <div class="form-group">
+          <label>SPECIALTY *</label>
+          <select name="specialty">
+            {% for s in ['Strategy & Macro','Aim Training','Tactical Analysis','Team Synergy','Draft Analysis','Individual Coaching','Map Control','Rotation Timing','Vision Control','Mental Performance','Physical Fitness'] %}
+            <option value="{{ s }}" {% if coach and coach.specialty==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>NATIONALITY *</label>
+          <input name="nationality" value="{{ coach.nationality if coach else '' }}" required placeholder="Thai">
+        </div>
+        <div class="form-group">
+          <label>EXPERIENCE (years) *</label>
+          <input name="experience_years" type="number" value="{{ coach.experience_years if coach else 1 }}" required min="0">
+        </div>
+        <div class="form-group">
+          <label>SALARY (฿/month) *</label>
+          <input name="salary" type="number" step="0.01" value="{{ coach.salary if coach else 50000 }}" required>
+        </div>
+        <div class="form-group">
+          <label>JOIN DATE *</label>
+          <input name="join_date" type="date" value="{{ coach.join_date if coach else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label>CERTIFICATION</label>
+          <input name="certification" value="{{ coach.certification if coach else '' }}" placeholder="ESL Certified Coach">
+        </div>
+        <div class="form-group">
+          <label>CONTACT PHONE</label>
+          <input name="contact_phone" value="{{ coach.contact_phone if coach else '' }}" placeholder="08x-xxx-xxxx">
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button type="submit" class="btn btn-green">{{ '💾 Save Changes' if action=='edit' else '➕ Add Coach' }}</button>
+        <a href="/coaches" class="btn btn-cyan">← Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
